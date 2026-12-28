@@ -18,7 +18,3 @@ pluginManagement {
 }
 
 rootProject.name = "slate"
-
-if (file("slate-vk").exists()) {
-    include("slate-vk")
-}

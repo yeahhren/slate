@@ -10,6 +10,9 @@
   "entrypoints": {
     "client": [
       "yt.ren.slate.SlateClient"
+    ],
+    "slate:ui_backend": [
+      "yt.ren.slate.kit.KitUIBackendProvider"
     ]
   },
   "mixins": [
