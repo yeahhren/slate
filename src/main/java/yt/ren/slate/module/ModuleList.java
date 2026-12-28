@@ -33,6 +33,7 @@ import yt.ren.slate.feature.utility.AutoPot;
 import yt.ren.slate.feature.utility.AutoRod;
 import yt.ren.slate.feature.utility.AutoSoup;
 import yt.ren.slate.feature.utility.Blink;
+import yt.ren.slate.feature.utility.ChestStealer;
 import yt.ren.slate.feature.utility.Debug;
 import yt.ren.slate.feature.utility.FakeLag;
 import yt.ren.slate.feature.utility.Friends;
@@ -88,6 +89,7 @@ public class ModuleList {
         modules[ModuleId.BRIDGE_ASSIST.ordinal()] = new BridgeAssist(runtime);
         modules[ModuleId.CHAMS.ordinal()] = new Chams(runtime);
         modules[ModuleId.CHEST_ESP.ordinal()] = new ChestEsp(runtime);
+        modules[ModuleId.CHEST_STEALER.ordinal()] = new ChestStealer(runtime);
         modules[ModuleId.CLUTCH.ordinal()] = new Clutch(runtime);
         modules[ModuleId.CRITICALS.ordinal()] = new Criticals(runtime);
         modules[ModuleId.DEBUG.ordinal()] = new Debug(runtime);

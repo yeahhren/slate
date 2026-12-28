@@ -31,7 +31,7 @@ public class KnockbackDelay extends Module {
     private final TimedNoise probability = new TimedNoise();
     private boolean waiting;
     private int velocityPacketId;
-    private volatile boolean grounded;
+    private volatile boolean inAir;
     private volatile boolean eligible;
     private volatile int delayLimit;
     private volatile int playerId;
@@ -57,7 +57,7 @@ public class KnockbackDelay extends Module {
             return;
         }
         boolean own = e.packet instanceof EntityVelocityS2CPacket && ((EntityVelocityS2CPacket) e.packet).id == playerId;
-        if (grounded) {
+        if (inAir) {
             waiting = e.elapsed == 0 && eligible;
         } else if (eligible && own) {
             waiting = true;
@@ -99,11 +99,15 @@ public class KnockbackDelay extends Module {
             return;
         }
         playerId = c.player.networkId;
-        grounded = requireAir.get() && c.player.onGround;
-        boolean isEligible = conditionsMet(c);
-        double odds = chance.get();
-        if (isEligible && !(odds > 0.999)) {
-            isEligible = probability.belowSample(runtime.random, runtime.frameTime[0], (float) (-0.025 + odds),
+        boolean airborne = requireAir.get() && !c.player.onGround;
+        inAir = airborne;
+        boolean isEligible = false;
+        if (requireAir.get() && !airborne) {
+            waiting = false;
+        } else if (conditionsMet(c)) {
+            double odds = chance.get();
+            isEligible = odds > 0.999
+                    || probability.belowSample(runtime.random, runtime.frameTime[0], (float) (-0.025 + odds),
                     (float) (odds + 0.025), 60.0);
         }
         eligible = isEligible;

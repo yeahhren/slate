@@ -18,6 +18,7 @@ public enum ModuleId {
     BRIDGE_ASSIST,
     CHAMS,
     CHEST_ESP,
+    CHEST_STEALER,
     CLUTCH,
     CRITICALS,
     DEBUG,
