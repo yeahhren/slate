@@ -11,10 +11,39 @@ permissions:
 
 jobs:
   release:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump minor version
+        id: bump
+        run: |
+          ORIG_MSG="$(git log -1 --pretty=%B)"
+          {
+            echo "commit_msg<<EOF"
+            echo "$ORIG_MSG"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+          CURRENT="$(grep -E '^mod_version\s*=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          NEXT_MINOR=$((MINOR + 1))
+          NEXT_VERSION="${MAJOR}.${NEXT_MINOR}.0"
+
+          sed -i -E "s/^mod_version\s*=.*/mod_version = ${NEXT_VERSION}/" gradle.properties
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradle.properties
+          git commit -m "chore: bump version to ${NEXT_VERSION} [skip ci]"
+          git push origin HEAD:main
+
+          echo "version=${NEXT_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -33,12 +62,13 @@ jobs:
       - name: Create Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_MSG: ${{ steps.bump.outputs.commit_msg }}
         run: |
-          SHORT_SHA="${GITHUB_SHA::7}"
-          MOD_VERSION="$(grep -E '^mod_version\s*=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')"
+          RELEASE_SHA="${{ steps.bump.outputs.sha }}"
+          SHORT_SHA="${RELEASE_SHA::7}"
+          MOD_VERSION="${{ steps.bump.outputs.version }}"
           TAG="v${MOD_VERSION}-${GITHUB_RUN_NUMBER}-${SHORT_SHA}"
           TITLE="Slate ${MOD_VERSION} (${SHORT_SHA})"
-          COMMIT_MSG="$(git log -1 --pretty=%B)"
 
           FILES=()
           for f in build/libs/*.jar; do
@@ -49,7 +79,7 @@ jobs:
           done
 
           gh release create "$TAG" "${FILES[@]}" \
-            --target "$GITHUB_SHA" \
+            --target "$RELEASE_SHA" \
             --title "$TITLE" \
             --notes "$COMMIT_MSG" \
             --generate-notes
